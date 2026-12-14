@@ -2,6 +2,7 @@ import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { SpriteConfig, ImageDimensions, EditPoint } from '../types';
 import { EyeOff, Upload, ImageIcon, Maximize2, AlertTriangle, X } from 'lucide-react';
 import { selectMagicWandRegion } from '../utils/backgroundRemoval';
+import { t } from '../i18n';
 import {
   SUPPORTED_FORMATS_LABEL,
   pickImageFile,
@@ -231,12 +232,12 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
     const items = Array.from(e.dataTransfer.items ?? []) as DataTransferItem[];
     const fileItems = items.filter((i) => i.kind === 'file');
     if (items.length > 0 && fileItems.length === 0) {
-      setDragWarning('拖入的是文字或链接，不是图片文件');
+      setDragWarning(t('拖入的是文字或链接，不是图片文件'));
       return;
     }
     const known = fileItems.map((i) => (i.type || '').toLowerCase()).filter(Boolean);
     if (known.length > 0 && known.every((t) => !t.startsWith('image/'))) {
-      setDragWarning('这个格式不受支持，松开后看具体原因');
+      setDragWarning(t('这个格式不受支持，松开后看具体原因'));
       return;
     }
     setDragWarning(null);
@@ -279,7 +280,7 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
 
       const files = Array.from(e.dataTransfer.files ?? []) as File[];
       if (files.length === 0) {
-        onDropRejected?.('没有检测到文件。请拖入图片文件，或点下方按钮选择文件。');
+        onDropRejected?.(t('没有检测到文件。请拖入图片文件，或点下方按钮选择文件。'));
         return;
       }
       const file = pickImageFile(e.dataTransfer.files);
@@ -314,7 +315,7 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
               <AlertTriangle size={17} className="text-rose-300" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-semibold text-white">这张图片没能导入</div>
+              <div className="text-[13px] font-semibold text-white">{t('这张图片没能导入')}</div>
               {/* 这里不再重复格式列表：标题和原因已经说清问题，下一步按钮直接带他去选图，
                   关掉卡片后投放区里那行常驻格式也立刻回到视野。 */}
               <p className="text-[12px] leading-relaxed text-slate-300 mt-1 break-words">{dropError}</p>
@@ -326,7 +327,7 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
                 onDismissDropError?.();
               }}
               className="p-1 -mt-1 -mr-1 rounded text-slate-500 hover:text-white hover:bg-white/10 transition-colors duration-150"
-              aria-label="关闭提示"
+              aria-label={t('关闭提示')}
             >
               <X size={14} />
             </button>
@@ -340,7 +341,7 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
             }}
             className="mt-3.5 w-full py-2 rounded-md btn-glass text-[12.5px] font-medium text-slate-100 hover:text-white active:scale-[0.99]"
           >
-            改为选择图片文件
+            {t('改为选择图片文件')}
           </button>
         </div>
       </div>
@@ -398,10 +399,10 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
               `}
               title={
                 isOutOfRange
-                  ? '超出总帧数范围'
+                  ? t('超出总帧数范围')
                   : eraseMode && onZoomFrame
-                  ? `放大第 ${seqIndex + 1} 帧去点选抠除`
-                  : `帧 ${seqIndex + 1} (点击${isExcluded ? '恢复' : '剔除'})`
+                  ? t('放大第 {index} 帧去点选抠除', { index: seqIndex + 1 })
+                  : t('帧 {index} (点击{action})', { index: seqIndex + 1, action: isExcluded ? t('恢复') : t('剔除') })
               }
             >
               {/* Index Number */}
@@ -424,7 +425,7 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
                     onZoomFrame(seqIndex);
                   }}
                   className="absolute bottom-1 right-1 z-20 flex items-center justify-center w-7 h-7 rounded-md bg-black/65 border border-white/25 text-slate-200 opacity-70 hover:opacity-100 hover:bg-black/85 transition-opacity duration-150"
-                  title={`放大第 ${seqIndex + 1} 帧`}
+                  title={t('放大第 {index} 帧', { index: seqIndex + 1 })}
                 >
                   <Maximize2 size={14} />
                 </button>
@@ -465,10 +466,10 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
                 : <Upload className="text-indigo-300" size={26} />}
             </div>
             <div className={`font-medium text-[15px] ${dragWarning ? 'text-rose-200' : 'text-indigo-200'}`}>
-              {dragWarning ?? '松开即可上传'}
+              {dragWarning ?? t('松开即可上传')}
             </div>
             <div className="text-slate-500 text-[12px] mt-1 px-6 text-center leading-relaxed">
-              {dragWarning ? '支持 ' + SUPPORTED_FORMATS_LABEL : '常用图片格式均支持'}
+              {dragWarning ? t('支持 ') + SUPPORTED_FORMATS_LABEL : t('常用图片格式均支持')}
             </div>
           </div>
         )}
@@ -481,8 +482,8 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
           <ImageIcon className={isDragging ? (dragWarning ? 'text-rose-300' : 'text-indigo-300') : 'text-slate-500 group-hover:text-slate-400'} size={24} />
         </div>
 
-        <div className="text-slate-200 font-medium text-[14px] mb-1.5">拖拽图片到此处上传</div>
-        <div className="text-slate-500 text-[12px]">或点击此处 / 上方「上传图片」按钮选择文件</div>
+        <div className="text-slate-200 font-medium text-[14px] mb-1.5">{t('拖拽图片到此处上传')}</div>
+        <div className="text-slate-500 text-[12px]">{t('或点击此处 / 上方「上传图片」按钮选择文件')}</div>
         <div className="text-slate-500 text-[11px] mt-4 tracking-[0.10em] text-center px-4">
           {SUPPORTED_FORMATS_LABEL}
         </div>
@@ -546,11 +547,11 @@ export const SpriteCanvas: React.FC<SpriteCanvasProps> = ({
                : <Upload className="text-indigo-300" size={24} />}
            </div>
            <div className={`font-medium text-[14px] ${dragWarning ? 'text-rose-200' : 'text-indigo-200'}`}>
-             {dragWarning ?? '松开即可替换图片'}
+             {dragWarning ?? t('松开即可替换图片')}
            </div>
            {dragWarning && (
              <div className="text-slate-500 text-[12px] mt-1 px-6 text-center leading-relaxed">
-               支持 {SUPPORTED_FORMATS_LABEL}
+               {t('支持 {formats}', { formats: SUPPORTED_FORMATS_LABEL })}
              </div>
            )}
          </div>

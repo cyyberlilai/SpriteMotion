@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { t, useLang, getLang, setLang } from './i18n';
 import { Upload, Download, Sparkles, RefreshCw, Layers, Settings, Scissors, Palette, ShieldCheck, ShieldAlert, ArrowRight, ArrowDown, AlignCenter, ArrowDownToLine, Target, Maximize, Images, ChevronDown, AlertTriangle, Grid2x2, Blend, Eraser, Wand2, PaintBucket, X, Check, CheckCircle2, RotateCcw } from 'lucide-react';
 import { SpriteConfig, ImageDimensions, ProcessingState, CropConfig } from './types';
 import { SpriteCanvas } from './components/SpriteCanvas';
@@ -108,36 +109,36 @@ interface AnalyzeFailure {
  */
 const AI_ERROR_COPY: Record<AiErrorKind, { title: string; hint: string }> = {
   auth: {
-    title: 'API Key 无效，暂时无法识别',
-    hint: '密钥可能填错、已过期或被撤销。重新配置后可直接重试。',
+    title: t('API Key 无效，暂时无法识别'),
+    hint: t('密钥可能填错、已过期或被撤销。重新配置后可直接重试。'),
   },
   notfound: {
-    title: '接口地址或模型不存在',
-    hint: '检查「API 配置」里的地址与模型名，是否和所选服务商匹配。',
+    title: t('接口地址或模型不存在'),
+    hint: t('检查「API 配置」里的地址与模型名，是否和所选服务商匹配。'),
   },
   quota: {
-    title: '请求太频繁，或额度已用完',
-    hint: '等一分钟再试；持续失败就检查账号额度，或换一个 Key。',
+    title: t('请求太频繁，或额度已用完'),
+    hint: t('等一分钟再试；持续失败就检查账号额度，或换一个 Key。'),
   },
   network: {
-    title: '连不上接口，请求没有发出去',
-    hint: '可能是网络中断、代理拦截，或该地址不允许浏览器直连。',
+    title: t('连不上接口，请求没有发出去'),
+    hint: t('可能是网络中断、代理拦截，或该地址不允许浏览器直连。'),
   },
   server: {
-    title: '服务端没有正常响应',
-    hint: '可以重试一次；若一直失败，多半是模型名不被这个端点支持。',
+    title: t('服务端没有正常响应'),
+    hint: t('可以重试一次；若一直失败，多半是模型名不被这个端点支持。'),
   },
   format: {
-    title: '模型返回的内容解析不了',
-    hint: '有些端点不支持 JSON 模式，关掉它再试通常就好了。',
+    title: t('模型返回的内容解析不了'),
+    hint: t('有些端点不支持 JSON 模式，关掉它再试通常就好了。'),
   },
   'invalid-result': {
-    title: '没能从这张图里认出网格',
-    hint: '换一张主体更完整的图，或在下方「分帧」里直接填行列数。',
+    title: t('没能从这张图里认出网格'),
+    hint: t('换一张主体更完整的图，或在下方「分帧」里直接填行列数。'),
   },
   incomplete: {
-    title: 'API 配置还不完整',
-    hint: '缺少 Key、接口地址或模型名，补全之后才能识别。',
+    title: t('API 配置还不完整'),
+    hint: t('缺少 Key、接口地址或模型名，补全之后才能识别。'),
   },
 };
 
@@ -224,44 +225,44 @@ const AnalyzeStatusBar: React.FC<{
             <>
               {!configIssue && (
                 <button type="button" onClick={onRetry} className={primaryBtn}>
-                  重试
+                  {t('重试')}
                 </button>
               )}
               {configIssue && (
                 <>
                   <button type="button" onClick={onRetry} className={secondaryBtn}>
-                    重试
+                    {t('重试')}
                   </button>
                   <button type="button" onClick={onOpenConfig} className={primaryBtn}>
-                    重新配置
+                    {t('重新配置')}
                   </button>
                 </>
               )}
               {failure.kind === 'network' && (
                 <button type="button" onClick={onOpenConfig} className={secondaryBtn}>
-                  检查配置
+                  {t('检查配置')}
                 </button>
               )}
               {failure.kind === 'server' && (
                 <button type="button" onClick={onOpenConfig} className={secondaryBtn}>
-                  检查配置
+                  {t('检查配置')}
                 </button>
               )}
               {failure.kind === 'format' && (
                 <button type="button" onClick={onDisableJsonMode} className={secondaryBtn}>
-                  关闭 JSON 模式并重试
+                  {t('关闭 JSON 模式并重试')}
                 </button>
               )}
               {failure.kind === 'invalid-result' && (
                 <button type="button" onClick={onManualFrames} className={secondaryBtn}>
-                  手动填行列
+                  {t('手动填行列')}
                 </button>
               )}
               <button
                 type="button"
                 onClick={onClose}
                 className="p-1 -mr-1 rounded text-slate-500 hover:text-white hover:bg-white/10 transition-colors duration-150"
-                aria-label="关闭提示"
+                aria-label={t('关闭提示')}
               >
                 <X size={13} />
               </button>
@@ -277,7 +278,7 @@ const AnalyzeStatusBar: React.FC<{
             onClick={() => setExpanded((v) => !v)}
             className="text-[11px] text-slate-500 hover:text-slate-300 transition-colors duration-150"
           >
-            {expanded ? '收起详情 ▴' : '查看详情 ▾'}
+            {expanded ? t('收起详情 ▴') : t('查看详情 ▾')}
           </button>
           {expanded && (
             <pre className="mt-1.5 max-h-24 overflow-auto rounded-md border border-white/[0.07] bg-black/30 p-2 text-[10.5px] leading-relaxed font-mono text-slate-400 whitespace-pre-wrap break-all">
@@ -372,7 +373,7 @@ const InlineError: React.FC<{
       type="button"
       onClick={onClose}
       className="p-1 -mt-1 -mr-1 rounded text-slate-500 hover:text-white hover:bg-white/10 transition-colors duration-150"
-      aria-label="关闭提示"
+      aria-label={t('关闭提示')}
     >
       <X size={13} />
     </button>
@@ -380,6 +381,8 @@ const InlineError: React.FC<{
 );
 
 const App: React.FC = () => {
+  // 订阅语言变化，切换时整棵 UI 树重新渲染（t() 读模块级当前语言）
+  useLang();
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [dimensions, setDimensions] = useState<ImageDimensions>({ width: 0, height: 0 });
   const [config, setConfig] = useState<SpriteConfig>(INITIAL_CONFIG);
@@ -520,14 +523,14 @@ const App: React.FC = () => {
   const MIN_RETRY_VISIBLE_MS = 650;
 
   const retryExport = (kind: 'gif' | 'zip') => {
-    const label = kind === 'gif' ? 'GIF' : '逐帧';
+    const label = kind === 'gif' ? 'GIF' : t('逐帧');
     noticeHoldUntil.current = Date.now() + MIN_RETRY_VISIBLE_MS;
     // 先给一个确定可见的状态，再真正重跑 —— 否则瞬时失败在视觉上等于「点了没反应」
     showNotice(
       {
         kind: 'error',
-        title: `正在重新导出${label}…`,
-        description: '按当前参数重新执行',
+        title: t('正在重新导出{kind}…', { kind: label }),
+        description: t('按当前参数重新执行'),
         pending: true,
       },
       null
@@ -599,7 +602,7 @@ const App: React.FC = () => {
       try {
         await probe.decode();
       } catch {
-        throw new Error(`「${file.name}」无法解码，文件可能已损坏或不是有效的图片`);
+        throw new Error(t('「{name}」无法解码，文件可能已损坏或不是有效的图片', { name: file.name }));
       }
       setImageUrl(dataUrl);
       setSourceName(file.name);
@@ -610,14 +613,14 @@ const App: React.FC = () => {
       setConfig(createInitialConfig());
       setZoomFrame(null);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '读取图片失败';
+      const msg = err instanceof Error ? err.message : t('读取图片失败');
       showScopedError({
         message: msg,
         anchor: scope === 'drop' ? 'drop' : 'upload',
-        hint: `支持 ${SUPPORTED_FORMATS_LABEL}`,
+        hint: t('支持 {formats}', { formats: SUPPORTED_FORMATS_LABEL }),
         // 投放区那张卡片自带「改为选择图片文件」，这里只给按钮/粘贴路径补一个动作
         action: scope === 'drop' ? undefined : {
-          label: '重新选择',
+          label: t('重新选择'),
           onClick: () => {
             dismissScopedError();
             fileInputRef.current?.click();
@@ -688,7 +691,7 @@ const App: React.FC = () => {
     if (fromRetry) {
       // 保留状态条并换成 pending：否则「点重试 → 什么都不变」又会出现
       setAnalyzeFailure((prev) =>
-        prev ? { ...prev, pending: true, title: '正在重新识别…', hint: '按当前配置重新请求一次' } : prev
+        prev ? { ...prev, pending: true, title: '正在重新识别…', hint: t('按当前配置重新请求一次') } : prev
       );
     } else {
       setAnalyzeFailure(null);
@@ -756,9 +759,9 @@ const App: React.FC = () => {
       setTimeout(() => setProcessingState({ status: 'idle', progress: 0 }), 2200);
       showNotice({
         kind: 'success',
-        title: 'GIF 已导出',
+        title: t('GIF 已导出'),
         fileName,
-        detail: `${result.frames} 帧 · ${result.width}×${result.height} px · ${formatFileSize(result.blob.size)}`,
+        detail: t('{frames} 帧 · {width}×{height} px · {size}', { frames: result.frames, width: result.width, height: result.height, size: formatFileSize(result.blob.size) }),
         shortDetail: `${result.width}×${result.height} · ${formatFileSize(result.blob.size)}`,
       }, 7000);
 
@@ -768,10 +771,10 @@ const App: React.FC = () => {
       // 失败也留在导出栏里 —— 用户的手和眼睛都在这儿，不用再抬头去上面找
       showNotice({
         kind: 'error',
-        title: 'GIF 导出失败',
-        description: e?.message || '生成 GIF 失败，请检查参数后重试。',
+        title: t('GIF 导出失败'),
+        description: e?.message || t('生成 GIF 失败，请检查参数后重试。'),
         action: {
-          label: '重试',
+          label: t('重试'),
           onClick: () => retryExport('gif'),
         },
       }, 12000);
@@ -812,9 +815,9 @@ const App: React.FC = () => {
       setTimeout(() => setProcessingState({ status: 'idle', progress: 0 }), 2200);
       showNotice({
         kind: 'success',
-        title: '逐帧已打包',
+        title: t('逐帧已打包'),
         fileName,
-        detail: `${result.frames} 张 · 每张 ${result.width}×${result.height} px · ${formatFileSize(result.blob.size)}`,
+        detail: t('{frames} 张 · 每张 {width}×{height} px · {size}', { frames: result.frames, width: result.width, height: result.height, size: formatFileSize(result.blob.size) }),
         shortDetail: `${result.width}×${result.height} · ${formatFileSize(result.blob.size)}`,
       }, 7000);
 
@@ -823,10 +826,10 @@ const App: React.FC = () => {
       setProcessingState({ status: 'idle', progress: 0 });
       showNotice({
         kind: 'error',
-        title: '逐帧导出失败',
-        description: e?.message || '导出帧失败，请检查参数后重试。',
+        title: t('逐帧导出失败'),
+        description: e?.message || t('导出帧失败，请检查参数后重试。'),
         action: {
-          label: '重试',
+          label: t('重试'),
           onClick: () => retryExport('zip'),
         },
       }, 12000);
@@ -880,16 +883,16 @@ const App: React.FC = () => {
     setEditMode('erase');
     setZoomFrame(null);
     showToast({
-      title: '参数已恢复默认',
-      description: '分帧、裁剪、抠图、对齐与导出设置全部重置，图片保持不变。',
+      title: t('参数已恢复默认'),
+      description: t('分帧、裁剪、抠图、对齐与导出设置全部重置，图片保持不变。'),
       action: {
-        label: '撤销',
+        label: t('撤销'),
         onClick: () => {
           setConfig(snapshot.config);
           setEraseMode(snapshot.eraseMode);
           setEditMode(snapshot.editMode);
           setZoomFrame(snapshot.zoomFrame);
-          showToast({ title: '已恢复重置前的参数' }, 3500);
+          showToast({ title: t('已恢复重置前的参数') }, 3500);
         },
       },
     }, 8000);
@@ -905,7 +908,7 @@ const App: React.FC = () => {
              </div>
              <div className="leading-none">
                <h1 className="text-[20px] font-semibold tracking-tight text-white">SpriteMotion</h1>
-               <p className="text-[12px] text-slate-400 mt-1 tracking-wide">静态精灵图转 GIF 动画</p>
+               <p className="text-[12px] text-slate-400 mt-1 tracking-wide">{t('静态精灵图转 GIF 动画')}</p>
              </div>
           </div>
 
@@ -919,6 +922,17 @@ const App: React.FC = () => {
               Github
             </a>
             <button
+              type="button"
+              onClick={() => setLang(getLang() === 'zh' ? 'en' : 'zh')}
+              aria-label={getLang() === 'zh' ? 'Switch to English' : '切换到中文'}
+              title={getLang() === 'zh' ? 'Switch to English' : '切换到中文'}
+              className="btn-glass lift flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12.5px] font-medium text-slate-200"
+            >
+              <span className={getLang() === 'zh' ? 'text-indigo-300 font-semibold' : 'text-slate-300'}>中</span>
+              <span className="text-slate-500">/</span>
+              <span className={getLang() === 'en' ? 'text-indigo-300 font-semibold' : 'text-slate-300'}>EN</span>
+            </button>
+            <button
                 onClick={() => setShowAiSettings(true)}
                 // 强调色给「需要行动」的状态：没配置时金色（文字 + 细边），配好之后退回安静。
                 // 细边必须用 ! 前缀 —— .btn-glass 的 border 简写在 CSS 里晚于工具类，会盖掉 border-color。
@@ -931,8 +945,8 @@ const App: React.FC = () => {
                 // 原生 tooltip 只在桌面端、还要悬停一秒才出现，触屏根本看不到。
                 aria-label={
                   aiResolved.hasKey
-                    ? `API 已配置（${aiResolved.providerLabel}），点击修改`
-                    : 'API 未配置，点击填写 API Key'
+                    ? t('API 已配置（{provider}），点击修改', { provider: t(aiResolved.providerLabel) })
+                    : t('API 未配置，点击填写 API Key')
                 }
             >
                 {aiResolved.hasKey ? (
@@ -942,7 +956,7 @@ const App: React.FC = () => {
                 ) : (
                   <Settings size={13} className="text-indigo-300" />
                 )}
-                <span>{aiResolved.hasKey ? 'API 已配置' : 'API 未配置'}</span>
+                <span>{aiResolved.hasKey ? t('API 已配置') : t('API 未配置')}</span>
             </button>
           </div>
         </div>
@@ -956,7 +970,7 @@ const App: React.FC = () => {
                 <div className="relative">
                     <label className="flex items-center space-x-2 cursor-pointer btn-accent lift px-4 py-2 rounded-md text-[14px] font-medium focus-within:ring-2 focus-within:ring-indigo-300 focus-within:ring-offset-2 focus-within:ring-offset-slate-900">
                         <Upload size={16} />
-                        <span>上传图片</span>
+                        <span>{t('上传图片')}</span>
                         <input
                             ref={fileInputRef}
                             type="file"
@@ -988,7 +1002,7 @@ const App: React.FC = () => {
                     }`}
                 >
                     {processingState.status === 'analyzing' ? <RefreshCw className="animate-spin" size={16} /> : <Sparkles size={16} />}
-                    <span>自动识别</span>
+                    <span>{t('自动识别')}</span>
                 </button>
             </div>
             {imageUrl && (
@@ -1001,9 +1015,9 @@ const App: React.FC = () => {
                         ? 'bg-indigo-600 text-white'
                         : 'text-slate-400 hover:text-white hover:bg-slate-800'
                     }`}
-                    title="缩放到刚好填满可视区域"
+                    title={t('缩放到刚好填满可视区域')}
                   >
-                    适配
+                    {t('适配')}
                   </button>
                   <button
                     onClick={() => setZoomMode('actual')}
@@ -1012,7 +1026,7 @@ const App: React.FC = () => {
                         ? 'bg-indigo-600 text-white'
                         : 'text-slate-400 hover:text-white hover:bg-slate-800'
                     }`}
-                    title="按原始像素显示，1 个像素对应 1 个屏幕像素"
+                    title={t('按原始像素显示，1 个像素对应 1 个屏幕像素')}
                   >
                     1:1
                   </button>
@@ -1056,7 +1070,7 @@ const App: React.FC = () => {
                 onDropRejected={(message) => showScopedError({
                   message,
                   anchor: 'drop',
-                  hint: `支持 ${SUPPORTED_FORMATS_LABEL}`,
+                  hint: t('支持 {formats}', { formats: SUPPORTED_FORMATS_LABEL }),
                 })}
                 onDismissDropError={dismissScopedError}
                 zoomMode={zoomMode}
@@ -1080,15 +1094,15 @@ const App: React.FC = () => {
                   }`}
                   title={
                     eraseMode
-                      ? `当前在${editMode === 'erase' ? '抠除' : '恢复'}模式，点一下即可关闭`
-                      : '点一下画面放大，在放大图里抠除多余背景、或把被误抠掉的部分补回来'
+                      ? t('当前在{mode}模式，点一下即可关闭', { mode: editMode === 'erase' ? t('抠除') : t('恢复') })
+                      : t('点一下画面放大，在放大图里抠除多余背景、或把被误抠掉的部分补回来')
                   }
                 >
                   {eraseMode && editMode === 'restore' ? <PaintBucket size={14} /> : <Wand2 size={14} />}
-                  <span>点选修边</span>
+                  <span>{t('点选修边')}</span>
                   {eraseMode && (
                     <span className="px-1 rounded bg-black/25 text-[10px] leading-tight">
-                      {editMode === 'erase' ? '抠除' : '恢复'}
+                      {editMode === 'erase' ? t('抠除') : t('恢复')}
                     </span>
                   )}
                   {config.editPoints.length > 0 && (
@@ -1099,9 +1113,9 @@ const App: React.FC = () => {
                   <button
                     onClick={() => updateConfig('editPoints', [])}
                     className="px-2 py-1.5 rounded-md text-[12px] bg-slate-900/90 border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white shadow-lg backdrop-blur transition-colors duration-150"
-                    title="清空所有编辑（含抠除与恢复）"
+                    title={t('清空所有编辑（含抠除与恢复）')}
                   >
-                    清空
+                    {t('清空')}
                   </button>
                 )}
               </div>
@@ -1116,14 +1130,14 @@ const App: React.FC = () => {
                   }`}
                 >
                   {editMode === 'erase' ? <Eraser size={13} /> : <PaintBucket size={13} />}
-                  <span className="font-medium">{editMode === 'erase' ? '抠除' : '恢复'}</span>
+                  <span className="font-medium">{editMode === 'erase' ? t('抠除') : t('恢复')}</span>
                   <span className="text-white/60">|</span>
                   <span>
                     {editMode === 'erase'
-                      ? '点一下画面放大，再点要抠掉的地方'
-                      : '点一下画面放大，橙色区域点一下即可补回'}
+                      ? t('点一下画面放大，再点要抠掉的地方')
+                      : t('点一下画面放大，橙色区域点一下即可补回')}
                   </span>
-                  <span className="text-white/60">· 按 R / X 切换 · Esc 退出</span>
+                  <span className="text-white/60">· {t('按 R / X 切换 · Esc 退出')}</span>
                 </div>
               </div>
             )}
@@ -1138,7 +1152,7 @@ const App: React.FC = () => {
           <div className="rounded-lg p-3 glass">
             <h2 className="text-[14px] font-semibold text-slate-300 mb-2 flex items-center uppercase tracking-wider">
                 <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full mr-2 animate-pulse"></span>
-                实时预览
+                {t('实时预览')}
             </h2>
             <PreviewPlayer imageUrl={imageUrl} config={config} dimensions={dimensions} />
           </div>
@@ -1147,16 +1161,16 @@ const App: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div className="flex items-center space-x-2">
                     <Settings className="text-indigo-400" size={20} />
-                    <h2 className="text-[18px] font-semibold text-white tracking-tight">参数设置</h2>
+                    <h2 className="text-[18px] font-semibold text-white tracking-tight">{t('参数设置')}</h2>
                 </div>
                 <button
                     type="button"
                     onClick={handleResetConfig}
                     className="btn-glass lift flex items-center gap-1.5 min-h-[30px] px-2.5 py-1.5 rounded-md text-[12px] font-medium text-slate-300 hover:text-white"
-                    title={isConfigDirty ? '当前参数与默认值不同，点一下全部恢复' : '当前已是默认参数，也可点此重新载入'}
+                    title={isConfigDirty ? t('当前参数与默认值不同，点一下全部恢复') : t('当前已是默认参数，也可点此重新载入')}
                 >
                     <RotateCcw size={13} />
-                    <span>重置参数</span>
+                    <span>{t('重置参数')}</span>
                     {isConfigDirty && <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />}
                 </button>
             </div>
@@ -1199,7 +1213,7 @@ const App: React.FC = () => {
                       type="button"
                       onClick={dismissToast}
                       className="shrink-0 p-0.5 -mr-1 rounded text-slate-500 hover:text-white hover:bg-white/10 transition-colors duration-150"
-                      aria-label="关闭提示"
+                      aria-label={t('关闭提示')}
                     >
                       <X size={13} />
                     </button>
@@ -1217,12 +1231,12 @@ const App: React.FC = () => {
                >
                    <div className="flex items-center space-x-2">
                       <Grid2x2 size={16} />
-                      <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">分帧</h3>
+                      <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">{t('分帧')}</h3>
                       {!showGrid && (
                         <span className="text-[12px] text-slate-500 tracking-normal">
                           <span className="font-mono tnum">{config.rows} × {config.cols}</span>
                           <span className="mx-1 text-slate-600">·</span>
-                          {config.readOrder === 'column-major' ? '垂直优先' : '水平优先'}
+                          {config.readOrder === 'column-major' ? t('垂直优先') : t('水平优先')}
                         </span>
                       )}
                    </div>
@@ -1234,32 +1248,32 @@ const App: React.FC = () => {
                {showGrid && (
                  <div className="pt-3 space-y-3">
                     <div className="grid grid-cols-2 gap-3">
-                       <NumberInput label="行数" value={config.rows} onChange={(val) => updateConfig('rows', val)} />
-                       <NumberInput label="列数" value={config.cols} onChange={(val) => updateConfig('cols', val)} />
+                       <NumberInput label={t('行数')} value={config.rows} onChange={(val) => updateConfig('rows', val)} />
+                       <NumberInput label={t('列数')} value={config.cols} onChange={(val) => updateConfig('cols', val)} />
                     </div>
                     <div>
-                       <div className="text-[12px] font-medium text-slate-500 uppercase tracking-[0.08em] mb-1.5">读取顺序</div>
+                       <div className="text-[12px] font-medium text-slate-500 uppercase tracking-[0.08em] mb-1.5">{t('读取顺序')}</div>
                        <div className="flex bg-slate-950 border border-slate-800 rounded-md p-1 gap-1">
                           <button
                               onClick={() => updateConfig('readOrder', 'row-major')}
                               className={`flex-1 flex items-center justify-center space-x-1 px-2.5 py-1.5 rounded text-[12px] transition-colors duration-150 ${config.readOrder === 'row-major' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
                           >
                               <ArrowRight size={14} />
-                              <span>水平优先</span>
+                              <span>{t('水平优先')}</span>
                           </button>
                           <button
                                onClick={() => updateConfig('readOrder', 'column-major')}
                                className={`flex-1 flex items-center justify-center space-x-1 px-2.5 py-1.5 rounded text-[12px] transition-colors duration-150 ${config.readOrder === 'column-major' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
                           >
                               <ArrowDown size={14} />
-                              <span>垂直优先</span>
+                              <span>{t('垂直优先')}</span>
                           </button>
                        </div>
                     </div>
                     <div className="space-y-2">
                          <div className="flex justify-between items-baseline">
-                            <label className="text-[12px] font-medium text-slate-500 uppercase tracking-[0.08em]">序列长度</label>
-                            <span className="text-[12px] text-slate-500 tnum">最大 {config.rows * config.cols}</span>
+                            <label className="text-[12px] font-medium text-slate-500 uppercase tracking-[0.08em]">{t('序列长度')}</label>
+                            <span className="text-[12px] text-slate-500 tnum">{t('最大 {count}', { count: config.rows * config.cols })}</span>
                          </div>
                          <input
                             type="range"
@@ -1275,8 +1289,8 @@ const App: React.FC = () => {
                             }
                          />
                          <div className="flex justify-between text-[12px] text-slate-400 pt-0.5">
-                            <span>截取前 {config.totalFrames} 帧</span>
-                            <span className="text-indigo-300">实际生成: {config.totalFrames - config.excludedFrames.filter(i => i < config.totalFrames).length} 帧</span>
+                            <span>{t('截取前 {count} 帧', { count: config.totalFrames })}</span>
+                            <span className="text-indigo-300">{t('实际生成: {count} 帧', { count: config.totalFrames - config.excludedFrames.filter(i => i < config.totalFrames).length })}</span>
                          </div>
                     </div>
                  </div>
@@ -1292,11 +1306,11 @@ const App: React.FC = () => {
                >
                    <div className="flex items-center space-x-2">
                       <Scissors size={16} />
-                      <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">单帧裁剪</h3>
+                      <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">{t('单帧裁剪')}</h3>
                       {hasCrop && (
                         <span
                           className="w-1.5 h-1.5 rounded-full bg-indigo-500"
-                          title="已有裁剪设置"
+                          title={t('已有裁剪设置')}
                         />
                       )}
                    </div>
@@ -1307,10 +1321,10 @@ const App: React.FC = () => {
                </button>
                {showCrop && (
                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 pt-3">
-                    <NumberInput label="上边距" value={config.crop.top} min={0} onChange={(val) => updateCrop('top', val)} />
-                    <NumberInput label="下边距" value={config.crop.bottom} min={0} onChange={(val) => updateCrop('bottom', val)} />
-                    <NumberInput label="左边距" value={config.crop.left} min={0} onChange={(val) => updateCrop('left', val)} />
-                    <NumberInput label="右边距" value={config.crop.right} min={0} onChange={(val) => updateCrop('right', val)} />
+                    <NumberInput label={t('上边距')} value={config.crop.top} min={0} onChange={(val) => updateCrop('top', val)} />
+                    <NumberInput label={t('下边距')} value={config.crop.bottom} min={0} onChange={(val) => updateCrop('bottom', val)} />
+                    <NumberInput label={t('左边距')} value={config.crop.left} min={0} onChange={(val) => updateCrop('left', val)} />
+                    <NumberInput label={t('右边距')} value={config.crop.right} min={0} onChange={(val) => updateCrop('right', val)} />
                  </div>
                )}
             </div>
@@ -1320,7 +1334,7 @@ const App: React.FC = () => {
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center space-x-2 text-slate-400">
                          <Palette size={16} />
-                        <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">背景透明化</h3>
+                        <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">{t('背景透明化')}</h3>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                         <input type="checkbox" className="sr-only peer" checked={config.transparent !== null} onChange={(e) => updateConfig('transparent', e.target.checked ? '#ffffff' : null)} />
@@ -1333,14 +1347,14 @@ const App: React.FC = () => {
                         <div className="flex items-center space-x-3">
                              <input type="color" value={config.transparent} onChange={(e) => updateConfig('transparent', e.target.value)} className="h-9 w-12 cursor-pointer rounded bg-transparent border border-slate-700 p-0.5" />
                              <div className="flex-1">
-                                 <div className="text-[13px] font-medium text-white">透明色值</div>
+                                 <div className="text-[13px] font-medium text-white">{t('透明色值')}</div>
                                  <div className="text-[12px] text-slate-500 font-mono uppercase tnum">{config.transparent}</div>
                              </div>
                         </div>
 
                         <div className="space-y-1.5">
                             <div className="flex justify-between text-[12px] items-baseline">
-                                <span className="text-slate-400">颜色容差 (Fuzziness)</span>
+                                <span className="text-slate-400">{t('颜色容差 (Fuzziness)')}</span>
                                 <span className="font-mono tnum text-indigo-300">{config.tolerance}%</span>
                             </div>
                             <input
@@ -1362,7 +1376,7 @@ const App: React.FC = () => {
                         <div className="flex items-center justify-between px-2.5 py-2 rounded glass-card ">
                              <div className="flex items-center space-x-2 text-[12px] text-slate-300">
                                 {config.useFloodFill ? <ShieldCheck size={13} className="text-indigo-400"/> : <ShieldAlert size={13} className="text-warning-400"/>}
-                                <span>保护主体内部颜色</span>
+                                <span>{t('保护主体内部颜色')}</span>
                              </div>
                              <label className="relative inline-flex items-center cursor-pointer">
                                 <input type="checkbox" className="sr-only peer" checked={config.useFloodFill} onChange={(e) => updateConfig('useFloodFill', e.target.checked)} />
@@ -1378,14 +1392,14 @@ const App: React.FC = () => {
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center space-x-2 text-[12px] text-slate-300">
                                     <Wand2 size={13} className={eraseMode ? 'text-rose-400' : 'text-slate-500'} />
-                                    <span>点选修边</span>
+                                    <span>{t('点选修边')}</span>
                                     {config.editPoints.length > 0 && (
                                         <button
                                             onClick={() => updateConfig('editPoints', [])}
                                             className="px-1 rounded text-[11px] text-slate-500 hover:text-white hover:bg-slate-800 transition-colors duration-150"
-                                            title="清空所有编辑（含抠除与恢复）"
+                                            title={t('清空所有编辑（含抠除与恢复）')}
                                         >
-                                            清空
+                                            {t('清空')}
                                         </button>
                                     )}
                                 </div>
@@ -1410,10 +1424,10 @@ const App: React.FC = () => {
                                                 ? 'bg-rose-600 border-rose-500 text-white'
                                                 : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800'
                                         }`}
-                                        title="抠掉与点击处同色且相连的整块（快捷键 X）"
+                                        title={t('抠掉与点击处同色且相连的整块（快捷键 X）')}
                                     >
                                         <Eraser size={12} />
-                                        <span>抠除</span>
+                                        <span>{t('抠除')}</span>
                                     </button>
                                     <button
                                         onClick={() => setEditMode('restore')}
@@ -1422,26 +1436,26 @@ const App: React.FC = () => {
                                                 ? 'bg-emerald-600 border-emerald-500 text-white'
                                                 : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800'
                                         }`}
-                                        title="把被误抠掉的那一块补回来（快捷键 R）"
+                                        title={t('把被误抠掉的那一块补回来（快捷键 R）')}
                                     >
                                         <PaintBucket size={12} />
-                                        <span>恢复</span>
+                                        <span>{t('恢复')}</span>
                                     </button>
                                 </div>
                             )}
                             <p className="text-[11px] leading-relaxed text-slate-500">
                                 {eraseMode
                                     ? editMode === 'erase'
-                                        ? '点一下画面先放大，再点要抠掉的地方。第一次点击只放大，不会改动。'
-                                        : '点一下画面先放大，橙色区域就是被误抠掉的部分，点它补回来。'
-                                    : '自动抠图可能多抠（细结构被啃掉）也可能少抠（封闭白块留着）。开启后放大画面逐处修。'}
+                                        ? t('点一下画面先放大，再点要抠掉的地方。第一次点击只放大，不会改动。')
+                                        : t('点一下画面先放大，橙色区域就是被误抠掉的部分，点它补回来。')
+                                    : t('自动抠图可能多抠（细结构被啃掉）也可能少抠（封闭白块留着）。开启后放大画面逐处修。')}
                                 {config.editPoints.length > 0 && (
                                     <span className="text-rose-300">
                                         {' '}
-                                        {eraseCount > 0 && <>已抠除 {eraseCount} 处</>}
+                                        {eraseCount > 0 && <>{t('已抠除 {count} 处', { count: eraseCount })}</>}
                                         {eraseCount > 0 && restoreCount > 0 && ' · '}
                                         {restoreCount > 0 && (
-                                            <span className="text-emerald-300">已恢复 {restoreCount} 处</span>
+                                            <span className="text-emerald-300">{t('已恢复 {count} 处', { count: restoreCount })}</span>
                                         )}
                                     </span>
                                 )}
@@ -1454,7 +1468,7 @@ const App: React.FC = () => {
                               aria-expanded={showEdge}
                               className="w-full flex items-center justify-between text-slate-500 hover:text-slate-300 transition-colors duration-150"
                            >
-                              <span className="text-[12px] font-medium uppercase tracking-[0.08em]">边缘处理</span>
+                              <span className="text-[12px] font-medium uppercase tracking-[0.08em]">{t('边缘处理')}</span>
                               <ChevronDown
                                 size={14}
                                 className={`transition-transform duration-200 ${showEdge ? 'rotate-180' : ''}`}
@@ -1462,11 +1476,11 @@ const App: React.FC = () => {
                            </button>
                            {showEdge && (
                              <div className="space-y-2 pt-2">
-                          <div className="px-2.5 py-2 rounded glass-card space-y-1" title="按局部对比度决定边缘切点，让切口落在真正轮廓上，减少锯齿和白边">
+                          <div className="px-2.5 py-2 rounded glass-card space-y-1" title={t('按局部对比度决定边缘切点，让切口落在真正轮廓上，减少锯齿和白边')}>
                                <div className="flex items-center justify-between">
                                  <div className="flex items-center space-x-2 text-[12px] text-slate-300">
                                     <Blend size={13} className={config.alphaRatio ? 'text-indigo-400' : 'text-slate-500'} />
-                                    <span>α 比例判定</span>
+                                    <span>{t('α 比例判定')}</span>
                                  </div>
                                  <label className="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" className="sr-only peer" checked={config.alphaRatio} onChange={(e) => updateConfig('alphaRatio', e.target.checked)} />
@@ -1474,21 +1488,21 @@ const App: React.FC = () => {
                                   </label>
                                </div>
                                <p className="text-[11px] leading-relaxed text-slate-500">
-                                  按局部对比度抠边，抗锯齿图开、像素画可关。
+                                  {t('按局部对比度抠边，抗锯齿图开、像素画可关。')}
                                </p>
                           </div>
 
                           <div
                                className="px-2.5 py-2 rounded glass-card space-y-2"
-                               title={config.alphaRatio ? '数值越大，边缘残留的背景色压得越狠；头发丝这类细结构需要更高数值。关闭「α 比例判定」时本项一并停用' : '已随「α 比例判定」一起关闭，当前不生效；开启后才按这个强度处理'}
+                               title={config.alphaRatio ? t('数值越大，边缘残留的背景色压得越狠；头发丝这类细结构需要更高数值。关闭「α 比例判定」时本项一并停用') : t('已随「α 比例判定」一起关闭，当前不生效；开启后才按这个强度处理')}
                           >
                                <div className={`flex items-center justify-between transition-opacity duration-200 ${config.alphaRatio ? '' : 'opacity-50'}`}>
                                   <div className="flex items-center space-x-2 text-[12px] text-slate-300">
                                      <Eraser size={13} className={config.despillStrength > 0 && config.alphaRatio ? 'text-indigo-400' : 'text-slate-500'} />
-                                     <span>去色溢出</span>
+                                     <span>{t('去色溢出')}</span>
                                   </div>
                                   <span className={`text-[12px] font-mono tnum ${config.alphaRatio ? 'text-indigo-300' : 'text-slate-500'}`}>
-                                    {config.alphaRatio ? `${config.despillStrength}%` : '未启用'}
+                                    {config.alphaRatio ? `${config.despillStrength}%` : t('未启用')}
                                   </span>
                                </div>
                                <input
@@ -1508,7 +1522,7 @@ const App: React.FC = () => {
                                />
                                {/* 这行说明不跟着变暗：它是「为什么现在不可用」的唯一解释，灰掉反而读不清 */}
                                <p className="text-[11px] leading-relaxed text-slate-500">
-                                  去掉边缘残留的底色，纯色背景都有效；发丝这类细边最明显，浅色主体调低。
+                                  {t('去掉边缘残留的底色，纯色背景都有效；发丝这类细边最明显，浅色主体调低。')}
                                </p>
                           </div>
                              </div>
@@ -1523,7 +1537,7 @@ const App: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center space-x-2 text-slate-400">
                         <Target size={16} />
-                        <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">智能对齐</h3>
+                        <h3 className="text-[12px] font-medium uppercase tracking-[0.08em]">{t('智能对齐')}</h3>
                     </div>
                      <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -1542,12 +1556,12 @@ const App: React.FC = () => {
                             <div className="flex items-start gap-1.5 px-2 py-1.5 rounded border border-warning-800/70 bg-warning-900/20">
                                 <AlertTriangle size={12} className="text-warning-400 shrink-0 mt-[1px]" />
                                 <span className="text-[12px] text-warning-400/90 leading-relaxed">
-                                    需先开启下方「背景透明化」才能识别主体，否则对齐不会生效。
+                                    {t('需先开启下方「背景透明化」才能识别主体，否则对齐不会生效。')}
                                 </span>
                             </div>
                         )}
                         <div className="text-[12px] text-slate-500 leading-relaxed">
-                            系统将自动扫描每一帧的主体内容，并重新构建画布以保持动画稳定。
+                            {t('系统将自动扫描每一帧的主体内容，并重新构建画布以保持动画稳定。')}
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <button
@@ -1555,14 +1569,14 @@ const App: React.FC = () => {
                                 className={`flex flex-col items-center justify-center p-2 rounded border transition-colors duration-150 ${config.alignMode === 'center' ? 'bg-indigo-900/40 border-indigo-600 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:bg-slate-800'}`}
                             >
                                 <AlignCenter size={16} className="mb-1"/>
-                                <span className="text-[10px] font-bold">居中对齐</span>
+                                <span className="text-[10px] font-bold">{t('居中对齐')}</span>
                             </button>
                             <button
                                 onClick={() => updateConfig('alignMode', 'bottom')}
                                 className={`flex flex-col items-center justify-center p-2 rounded border transition-colors duration-150 ${config.alignMode === 'bottom' ? 'bg-indigo-900/40 border-indigo-600 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:bg-slate-800'}`}
                             >
                                 <ArrowDownToLine size={16} className="mb-1"/>
-                                <span className="text-[10px] font-medium">底部对齐 (防抖动)</span>
+                                <span className="text-[10px] font-medium">{t('底部对齐 (防抖动)')}</span>
                             </button>
                         </div>
                     </div>
@@ -1570,24 +1584,24 @@ const App: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-800">
-                 <NumberInput label="帧率 (FPS)" value={config.fps} min={1} max={60} onChange={(val) => updateConfig('fps', val)} />
+                 <NumberInput label={t('帧率 (FPS)')} value={config.fps} min={1} max={60} onChange={(val) => updateConfig('fps', val)} />
                 <div className="space-y-2">
-                    <label className="text-[12px] font-medium text-slate-500 uppercase tracking-[0.08em]">导出缩放比例</label>
+                    <label className="text-[12px] font-medium text-slate-500 uppercase tracking-[0.08em]">{t('导出缩放比例')}</label>
                      <select
                         value={config.scale}
                         onChange={(e) => updateConfig('scale', parseFloat(e.target.value))}
                         className="w-full bg-slate-950 border border-slate-700 rounded-md px-2.5 py-2 text-white text-[13px] focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none h-[38px] transition-colors duration-150 cursor-pointer"
                     >
-                        <option value={1}>1x (原始大小)</option>
-                        <option value={2}>2x (放大)</option>
-                        <option value={4}>4x (像素复古)</option>
-                        <option value={0.5}>0.5x (缩小)</option>
+                        <option value={1}>{t('1x (原始大小)')}</option>
+                        <option value={2}>{t('2x (放大)')}</option>
+                        <option value={4}>{t('4x (像素复古)')}</option>
+                        <option value={0.5}>{t('0.5x (缩小)')}</option>
                     </select>
 
                      <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center space-x-1 text-slate-500" title="若导出尺寸超过1024px，将自动按比例缩小至1024px以内">
+                        <div className="flex items-center space-x-1 text-slate-500" title={t('若导出尺寸超过1024px，将自动按比例缩小至1024px以内')}>
                             <Maximize size={12} />
-                            <span className="text-[10px]">限制最大边长 1024px</span>
+                            <span className="text-[10px]">{t('限制最大边长 1024px')}</span>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -1667,7 +1681,7 @@ const App: React.FC = () => {
                           onClick={() => {
                             if (notice.fileName) navigator.clipboard?.writeText(notice.fileName).catch(() => {});
                           }}
-                          title={`复制文件名：${notice.fileName}`}
+                          title={t('复制文件名：{name}', { name: notice.fileName })}
                           className="text-[11.5px] font-mono text-slate-200 hover:text-white underline decoration-slate-500/60 underline-offset-2 flex-1 min-w-0 truncate text-left transition-colors duration-150"
                         >
                           {notice.fileName}
@@ -1697,7 +1711,7 @@ const App: React.FC = () => {
                         type="button"
                         onClick={dismissNotice}
                         className="shrink-0 p-0.5 -mr-1 rounded text-slate-500 hover:text-white hover:bg-white/10 transition-colors duration-150"
-                        aria-label="关闭导出提示"
+                        aria-label={t('关闭导出提示')}
                       >
                         <X size={13} />
                       </button>
@@ -1713,7 +1727,7 @@ const App: React.FC = () => {
                     disabled={!imageUrl || processingState.status === 'rendering'}
                     className={`flex-1 flex items-center justify-center space-x-2 py-3 rounded-md font-semibold text-[16px] transition-colors duration-150 active:scale-[0.99]
                     ${!imageUrl
-                  ? 'bg-white/[0.04] text-slate-600 cursor-not-allowed border border-white/[0.06]'
+                  ? 'bg-white/[0.06] text-slate-400 cursor-not-allowed border border-white/[0.1]'
                         : gifRendering
                   ? 'btn-accent opacity-70 cursor-wait'
                         : zipRendering
@@ -1724,17 +1738,17 @@ const App: React.FC = () => {
                     {gifRendering ? (
                         <>
                             <RefreshCw className="animate-spin" size={18} />
-                            <span className="tnum">生成中 {processingState.progress}%</span>
+                            <span className="tnum">{t('生成中 {progress}%', { progress: processingState.progress })}</span>
                         </>
                     ) : processingState.status === 'completed' && processingState.completedKind === 'gif' ? (
                         <>
                             <CheckCircle2 size={18} />
-                            <span>已导出</span>
+                            <span>{t('已导出')}</span>
                         </>
                     ) : (
                         <>
                             <Download size={18} />
-                            <span>导出 GIF</span>
+                            <span>{t('导出 GIF')}</span>
                         </>
                     )}
                 </button>
@@ -1744,7 +1758,7 @@ const App: React.FC = () => {
                     disabled={!imageUrl || processingState.status === 'rendering'}
                     className={`flex-1 flex items-center justify-center space-x-2 py-3 rounded-md font-semibold text-[16px] transition-colors duration-150 active:scale-[0.99]
                     ${!imageUrl
-                        ? 'bg-white/[0.04] text-slate-600 border border-white/[0.06] cursor-not-allowed'
+                        ? 'bg-white/[0.06] text-slate-400 border border-white/[0.1] cursor-not-allowed'
                         : zipRendering
                            ? 'btn-glass opacity-60 text-slate-300 cursor-wait'
                            : gifRendering
@@ -1755,17 +1769,17 @@ const App: React.FC = () => {
                      {zipRendering ? (
                        <>
                          <RefreshCw className="animate-spin" size={18} />
-                         <span className="tnum">打包中 {processingState.progress}%</span>
+                         <span className="tnum">{t('打包中 {progress}%', { progress: processingState.progress })}</span>
                        </>
                      ) : processingState.status === 'completed' && processingState.completedKind === 'zip' ? (
                        <>
                          <CheckCircle2 size={18} />
-                         <span>已打包</span>
+                         <span>{t('已打包')}</span>
                        </>
                      ) : (
                        <>
                          <Images size={18} />
-                         <span>导出每一帧 (ZIP)</span>
+                         <span>{t('导出每一帧 (ZIP)')}</span>
                        </>
                      )}
                 </button>

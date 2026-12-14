@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, KeyRound, ExternalLink, Eye, EyeOff, Check, Trash2 } from "lucide-react";
+import { t } from '../i18n';
 import {
   PROVIDERS,
   PROVIDER_LIST,
@@ -89,12 +90,12 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06] bg-white/[0.02]">
           <div className="flex items-center space-x-2">
             <KeyRound className="text-indigo-300" size={16} />
-            <h3 className="text-[14px] font-semibold text-slate-100 tracking-tight">AI 识别设置</h3>
+            <h3 className="text-[14px] font-semibold text-slate-100 tracking-tight">{t('AI 识别设置')}</h3>
           </div>
           <button
             onClick={onClose}
             className="btn-glass lift p-1.5 rounded-full text-slate-400 hover:text-slate-100"
-            title="关闭"
+            title={t('关闭')}
           >
             <X size={18} />
           </button>
@@ -104,14 +105,14 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
         <div className="p-5 space-y-5 max-h-[70vh] overflow-y-auto">
           {/* 说明 */}
           <p className="text-[11.5px] text-slate-400 leading-relaxed">
-            API Key 只保存在你自己浏览器的本地存储里，不会发送到任何第三方服务器，
-            仅在调用「自动识别」时直接发给你所选的服务商。
+            {t('API Key 只保存在你自己浏览器的本地存储里，不会发送到任何第三方服务器，')}
+            {t('仅在调用「自动识别」时直接发给你所选的服务商。')}
           </p>
 
           {/* 服务商选择 */}
           <div className="space-y-2">
             <label className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">
-              服务商
+              {t('服务商')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {PROVIDER_LIST.map((p) => (
@@ -124,7 +125,7 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
                       : "bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800"
                   }`}
                 >
-                  {PROVIDERS[p].label}
+                  {t(PROVIDERS[p].label)}
                 </button>
               ))}
             </div>
@@ -141,7 +142,7 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
                   rel="noreferrer"
                   className="flex items-center gap-1 text-indigo-400 hover:text-indigo-300 normal-case font-normal transition-colors"
                 >
-                  {preset.docsLabel}
+                  {t(preset.docsLabel)}
                   <ExternalLink size={12} />
                 </a>
               )}
@@ -153,7 +154,7 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, apiKey: e.target.value }))
                 }
-                placeholder="粘贴你的 API Key"
+                placeholder={t('粘贴你的 API Key')}
                 autoComplete="off"
                 spellCheck={false}
                 className="w-full bg-slate-950 border border-slate-700 rounded-md px-2.5 py-2 pr-10 text-slate-100 font-mono text-[12.5px] focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none transition-colors duration-150 placeholder:text-slate-600"
@@ -162,7 +163,7 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
                 type="button"
                 onClick={() => setShowKey((v) => !v)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-slate-500 hover:text-slate-300 transition-colors"
-                title={showKey ? "隐藏" : "显示"}
+                title={showKey ? t('隐藏') : t('显示')}
               >
                 {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -172,7 +173,7 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
           {/* 接口地址 */}
           <div className="space-y-2">
             <label className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">
-              接口地址 {isCustom && <span className="text-indigo-400 normal-case">（必填）</span>}
+              {t('接口地址 ')}{isCustom && <span className="text-indigo-400 normal-case">{t('（必填）')}</span>}
             </label>
             <input
               type="text"
@@ -189,7 +190,7 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
           {/* 模型 */}
           <div className="space-y-2">
             <label className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500">
-              模型 {isCustom && <span className="text-indigo-400 normal-case">（必填）</span>}
+              {t('模型 ')}{isCustom && <span className="text-indigo-400 normal-case">{t('（必填）')}</span>}
             </label>
             <input
               type="text"
@@ -206,10 +207,10 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
           {/* JSON 模式开关 */}
           <div className="flex items-center justify-between px-3 py-2.5 bg-slate-950 rounded-md border border-slate-800">
             <div className="pr-3">
-              <div className="text-[12.5px] text-slate-200">JSON 模式</div>
+              <div className="text-[12.5px] text-slate-200">{t('JSON 模式')}</div>
               <div className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                发送 response_format 参数，让模型直接返回 JSON。
-                部分 Coding Plan 端点不支持，关闭即可。
+                {t('发送 response_format 参数，让模型直接返回 JSON。')}
+                {t('部分 Coding Plan 端点不支持，关闭即可。')}
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -233,21 +234,21 @@ export const AiSettingsModal: React.FC<AiSettingsModalProps> = ({
             className="flex items-center space-x-1.5 px-3 py-2 rounded-md text-xs text-slate-500 hover:text-rose-400 hover:bg-rose-600/12 transition-colors"
           >
             <Trash2 size={13} />
-            <span>清除已保存的 Key</span>
+            <span>{t('清除已保存的 Key')}</span>
           </button>
           <div className="flex items-center space-x-2">
             <button
               onClick={onClose}
               className="px-4 py-2 rounded-md text-sm text-slate-400 hover:text-white transition-colors"
             >
-              取消
+              {t('取消')}
             </button>
             <button
               onClick={handleSave}
               className="flex items-center space-x-1.5 px-3.5 py-2 rounded-md btn-accent lift text-[12.5px] font-medium"
             >
               <Check size={15} />
-              <span>保存</span>
+              <span>{t('保存')}</span>
             </button>
           </div>
         </div>

@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { SpriteConfig, ImageDimensions } from '../types';
 import { Play, Pause } from 'lucide-react';
 import { buildBackgroundMask, despillEdge, mapEditSeeds, effectiveDespillStrength } from '../utils/backgroundRemoval';
+import { t } from '../i18n';
 
 interface PreviewPlayerProps {
   imageUrl: string | null;
@@ -337,14 +338,14 @@ export const PreviewPlayer: React.FC<PreviewPlayerProps> = ({ imageUrl, config, 
       <div className="glass-card flex items-center gap-3 rounded-lg pl-3 pr-2 py-2">
         <div className="flex items-center shrink-0">
           <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full mr-1.5 animate-pulse"></span>
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.08em]">预览</span>
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.08em]">{t('预览')}</span>
         </div>
 
         <button
           type="button"
           onClick={() => setIsPlaying(v => !v)}
-          title={isPlaying ? '点击暂停，停在当前帧' : '点击从这一帧继续播放'}
-          aria-label={isPlaying ? '暂停预览' : '播放预览'}
+          title={isPlaying ? t('点击暂停，停在当前帧') : t('点击从这一帧继续播放')}
+          aria-label={isPlaying ? t('暂停预览') : t('播放预览')}
           className="relative checker rounded border border-slate-800 h-[52px] flex-1 min-w-0 flex items-center justify-center overflow-hidden cursor-pointer transition-colors duration-150 hover:border-slate-600"
         >
           <canvas ref={canvasRef} className="h-[44px] w-auto max-w-full object-contain" style={{ imageRendering: 'pixelated' }} />
@@ -361,7 +362,7 @@ export const PreviewPlayer: React.FC<PreviewPlayerProps> = ({ imageUrl, config, 
         <button
           onClick={() => setIsPlaying(v => !v)}
           className="p-1.5 rounded-full btn-accent lift shrink-0"
-          aria-label={isPlaying ? '暂停' : '播放'}
+          aria-label={isPlaying ? t('暂停') : t('播放')}
         >
           {isPlaying ? <Pause size={13} /> : <Play size={13} />}
         </button>
@@ -378,8 +379,8 @@ export const PreviewPlayer: React.FC<PreviewPlayerProps> = ({ imageUrl, config, 
       <button
         type="button"
         onClick={() => setIsPlaying(v => !v)}
-        title={isPlaying ? '点击暂停，停在当前帧' : '点击从这一帧继续播放'}
-        aria-label={isPlaying ? '暂停预览' : '播放预览'}
+        title={isPlaying ? t('点击暂停，停在当前帧') : t('点击从这一帧继续播放')}
+        aria-label={isPlaying ? t('暂停预览') : t('播放预览')}
         className="relative checker rounded-md border border-slate-800 w-full aspect-square overflow-hidden flex items-center justify-center p-3 cursor-pointer transition-colors duration-150 hover:border-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
       >
         <canvas ref={canvasRef} className="h-full w-full object-contain" style={{ imageRendering: 'pixelated' }} />
@@ -402,13 +403,13 @@ export const PreviewPlayer: React.FC<PreviewPlayerProps> = ({ imageUrl, config, 
         <button
           onClick={() => setIsPlaying(v => !v)}
           className="w-9 h-9 flex items-center justify-center rounded-full btn-accent lift shrink-0"
-          aria-label={isPlaying ? '暂停' : '播放'}
-          title={isPlaying ? '暂停' : '播放'}
+          aria-label={isPlaying ? t('暂停') : t('播放')}
+          title={isPlaying ? t('暂停') : t('播放')}
         >
           {isPlaying ? <Pause size={15} /> : <Play size={15} className="ml-0.5" />}
         </button>
         <span className="text-[12px] font-mono tnum text-slate-300 whitespace-nowrap">
-          帧 <span className="text-slate-100">{currentFrameDisplayIndex}</span>
+          {t('帧 ')}<span className="text-slate-100">{currentFrameDisplayIndex}</span>
           <span className="text-slate-500"> / {getValidFrameIndices().length}</span>
         </span>
       </div>

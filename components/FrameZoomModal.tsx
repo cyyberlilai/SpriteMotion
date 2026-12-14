@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SpriteConfig, ImageDimensions, EditPoint } from '../types';
 import { X, Wand2, Undo2, Eraser, PaintBucket } from 'lucide-react';
+import { t } from '../i18n';
 import {
   buildBackgroundMask,
   mapEditSeeds,
@@ -117,11 +118,11 @@ export const FrameZoomModal: React.FC<FrameZoomModalProps> = ({
 
   const handleUndo = () => {
     if (!canUndo) {
-      showToast('这一帧还没有操作可撤销');
+      showToast(t('这一帧还没有操作可撤销'));
       return;
     }
     onUndo(pointsInFrame[pointsInFrame.length - 1]);
-    showToast('已撤销上一步 · 该操作已取消');
+    showToast(t('已撤销上一步 · 该操作已取消'));
   };
 
   // 键盘：Esc 关闭，Ctrl/⌘+Z 撤销，X / R 切模式。
@@ -334,7 +335,7 @@ export const FrameZoomModal: React.FC<FrameZoomModalProps> = ({
       y: (srcY + ny * cropH) / dimensions.height,
       mode,
     });
-    showToast(mode === 'restore' ? '已恢复此处 · 撤销按 ' + undoKeyLabel : '已抠除此处 · 撤销按 ' + undoKeyLabel);
+    showToast(mode === 'restore' ? t('已恢复此处 · 撤销按 {key}', { key: undoKeyLabel }) : t('已抠除此处 · 撤销按 {key}', { key: undoKeyLabel }));
   };
 
   const inThisFrame = pointsInFrame.length;
@@ -353,7 +354,7 @@ export const FrameZoomModal: React.FC<FrameZoomModalProps> = ({
           <div className="flex items-center gap-2.5 shrink-0">
             <Wand2 size={15} className="text-indigo-300 shrink-0" />
             <span className="text-[13px] font-medium text-slate-100 whitespace-nowrap">
-              帧 {frameIndex + 1}
+              {t('帧 {index}', { index: frameIndex + 1 })}
             </span>
             {/* 模式切换：iOS 分段控件，凹陷轨道 + 会滑动的指示块，颜色跟模式走 */}
             <div className="seg" data-mode={mode}>
@@ -362,20 +363,20 @@ export const FrameZoomModal: React.FC<FrameZoomModalProps> = ({
                 className={`seg-btn flex items-center gap-1.5 px-3 py-1 text-[12px] font-medium ${
                   mode === 'erase' ? 'seg-btn-on-danger' : 'seg-btn-off'
                 }`}
-                title="抠除：点一下，与它同色且相连的整块会变透明（快捷键 X）"
+                title={t('抠除：点一下，与它同色且相连的整块会变透明（快捷键 X）')}
               >
                 <Eraser size={13} />
-                <span>抠除</span>
+                <span>{t('抠除')}</span>
               </button>
               <button
                 onClick={() => onModeChange('restore')}
                 className={`seg-btn flex items-center gap-1.5 px-3 py-1 text-[12px] font-medium ${
                   mode === 'restore' ? 'seg-btn-on-success' : 'seg-btn-off'
                 }`}
-                title="恢复：点一下，把被误抠掉的那一块补回来（快捷键 R）"
+                title={t('恢复：点一下，把被误抠掉的那一块补回来（快捷键 R）')}
               >
                 <PaintBucket size={13} />
-                <span>恢复</span>
+                <span>{t('恢复')}</span>
               </button>
             </div>
           </div>
@@ -384,25 +385,25 @@ export const FrameZoomModal: React.FC<FrameZoomModalProps> = ({
               onClick={handleUndo}
               disabled={!canUndo}
               className="btn-glass lift flex items-center gap-1 pl-2 pr-1.5 py-1 rounded-lg text-[12px] text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white/[0.055]"
-              title="撤销上一步操作（Ctrl / ⌘ + Z）"
+              title={t('撤销上一步操作（Ctrl / ⌘ + Z）')}
             >
               <Undo2 size={13} />
-              <span>撤销</span>
+              <span>{t('撤销')}</span>
               <kbd className="kbd ml-0.5 px-1.5 py-px text-[10px] text-slate-400 font-mono leading-tight">{undoKeyLabel}</kbd>
             </button>
             {canUndo && (
               <button
                 onClick={onClear}
                 className="lift px-2.5 py-1 rounded-lg text-[12px] text-slate-400 hover:text-slate-100 hover:bg-white/[0.07] transition-colors duration-150"
-                title="清空所有编辑（含其他帧）"
+                title={t('清空所有编辑（含其他帧）')}
               >
-                清空全部
+                {t('清空全部')}
               </button>
             )}
             <button
               onClick={onClose}
               className="btn-glass lift p-1.5 rounded-full text-slate-400 hover:text-slate-100"
-              aria-label="关闭"
+              aria-label={t('关闭')}
             >
               <X size={15} />
             </button>
@@ -430,7 +431,7 @@ export const FrameZoomModal: React.FC<FrameZoomModalProps> = ({
                   : 'bg-gradient-to-b from-emerald-400 to-emerald-600 text-white'
               }`}
             >
-              {mode === 'erase' ? '抠除中' : '恢复中'}
+              {mode === 'erase' ? t('抠除中') : t('恢复中')}
             </div>
           </div>
         </div>
@@ -444,29 +445,29 @@ export const FrameZoomModal: React.FC<FrameZoomModalProps> = ({
               }`}
             />
             <span className={`shrink-0 font-medium ${mode === 'erase' ? 'text-rose-300' : 'text-emerald-300'}`}>
-              {mode === 'erase' ? '抠除' : '恢复'}
+              {mode === 'erase' ? t('抠除') : t('恢复')}
             </span>
             <span className="text-slate-700 shrink-0">—</span>
             {mode === 'erase' ? (
-              <span className="truncate">点一下要抠掉的地方，与它同色且相连的整块会一起变透明</span>
+              <span className="truncate">{t('点一下要抠掉的地方，与它同色且相连的整块会一起变透明')}</span>
             ) : (
               <span className="truncate">
-                <span className="text-orange-300">橙色</span> = 被抠掉但原本是主体的部分，点它补回来
+                <span className="text-orange-300">{t('橙色')}</span> = {t('被抠掉但原本是主体的部分，点它补回来')}
               </span>
             )}
           </span>
           <span className="flex items-center gap-2 shrink-0">
             <span className="text-slate-400">
-              本帧 <span className="text-rose-300 tnum">{inThisFrame - restoredInFrame}</span> 抠除
+              {t('本帧 ')}<span className="text-rose-300 tnum">{inThisFrame - restoredInFrame}</span>{t(' 抠除')}
               {restoredInFrame > 0 && (
-                <> · <span className="text-emerald-300 tnum">{restoredInFrame}</span> 恢复</>
+                <> · <span className="text-emerald-300 tnum">{restoredInFrame}</span>{t(' 恢复')}</>
               )}
-              {' '}· 共 {config.editPoints.length} 处
+              {' '}· 共 {config.editPoints.length} {t(' 处')}
             </span>
             <span className="text-slate-700">|</span>
-            <span>{undoKeyLabel} 撤销</span>
+            <span>{undoKeyLabel} {t('撤销')}</span>
             <span className="text-slate-700">·</span>
-            <span>Esc 关闭</span>
+            <span>{t('Esc 关闭')}</span>
           </span>
         </div>
 
