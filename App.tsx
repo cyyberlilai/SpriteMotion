@@ -917,7 +917,7 @@ const App: React.FC = () => {
               href="https://github.com/cyyberlilai/SpriteMotion"
               target="_blank"
               rel="noreferrer"
-              className="px-2.5 py-1.5 text-slate-400 hover:text-white transition-colors duration-150 text-[14px]"
+              className="px-2.5 py-1.5 text-slate-400 hover:text-white transition-colors duration-150 text-[14px] font-medium"
             >
               Github
             </a>
